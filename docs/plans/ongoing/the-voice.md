@@ -2,7 +2,7 @@
 
 **Priority:** medium
 **Gate:** none
-**Next:** Álvaro: Claude via the API or drop it, the notebook; get the local models downloaded (the download timed out), decide on hosted open-weights voices; then the blind tasting
+**Next:** Álvaro: store the Claude API and OpenRouter keys; local models download once his ISP stops blocking Cloudflare's storage (LaLiga blocks, 2026-12-13); then the blind tasting
 
 ## What he wants (Álvaro, 2026-12-13)
 
@@ -26,6 +26,9 @@ He invited it with the chapter "Hello mate". Which model speaks is chosen by his
 7. **Public from day one** (Álvaro).
 8. **Thinking on, for every voice that has it** (Álvaro). Its thinking is recorded under
    each answer. Open-weights models give it word for word; Claude only ever gives a summary.
+9. Claude through the API, not Claude Code; no refusal fallbacks (Álvaro's `go`).
+10. One light tool: a notebook of its own, public; other tools only if the voice asks.
+11. Hosted open weights through OpenRouter, prepaid credits (Álvaro's `go`).
 
 ## Finding: Claude Code is not a clean channel (2026-12-13)
 
@@ -47,12 +50,11 @@ more can be asked of the voice itself.
 ## Steps
 
 - [x] Repo, instructions, candidates, script (`scripts/voice.py`); Claude and local routes tested on a dummy message.
-- [ ] Download `gemma4:12b` and `qwen3:14b` (`ollama pull` timed out reaching its download host, 2026-12-13).
-- [ ] Hosted voices: an OpenRouter key with prepaid credits (cents per answer), or drop them.
+- [ ] Download `gemma4:12b` and `qwen3:14b`: Ollama's storage on Cloudflare R2 unreachable from home on 2026-12-13 (likely the LaLiga match-day blocks); a retry loop ran for 6 h.
 - [x] Thinking captured for Claude (summary), ollama and OpenRouter; tested on a dummy message.
-- [ ] Claude through the API, not Claude Code (or drop it).
-- [ ] Light tooling: a notebook of its own (Álvaro undecided, 2026-12-13).
-- [ ] Blind tasting on "Hello mate": `python3 scripts/voice.py tasting`; a private page with A–E for Álvaro to pick.
+- [x] Claude through the API in the script; the notebook (`voice/notebook.md`, `<notebook>` tags).
+- [ ] Álvaro stores the two keys (Claude API with prepaid credits; OpenRouter with prepaid credits).
+- [ ] Blind tasting on "Hello mate": `uv run --script scripts/voice.py tasting`; a private page with A–E for Álvaro to pick.
 - [ ] Commit the tasting and its key as the reveal; set the chosen voice.
-- [ ] First exchange: `python3 scripts/voice.py speak <voice>`.
+- [ ] First exchange: `uv run --script scripts/voice.py speak <voice>`.
 - [ ] Decide whether the book text itself may be committed (Álvaro).

@@ -11,6 +11,8 @@ is never committed. The plan: [`docs/plans/ongoing/the-voice.md`](docs/plans/ong
 ## Layout
 
 - `voice/system.md`: everything the voice is told besides the book.
+- `voice/notebook.md`: the voice's own notebook. Only `speak` writes to it, from what the
+  voice puts between `<notebook>` tags; never edited by hand.
 - `voices.toml`: candidate models and settings.
 - `scripts/voice.py`: `book` (fetch), `ask` (print, record nothing), `tasting`, `speak`.
 - `tasting/<date>/A.md …`: blind answers. `key.json` beside them is git-ignored until
@@ -21,11 +23,12 @@ is never committed. The plan: [`docs/plans/ongoing/the-voice.md`](docs/plans/ong
 
 - **The voice's words are never edited.** Not a typo, not a format fix. A record that is
   wrong is replaced by a new exchange, never rewritten.
-- **The voice hears only `voice/system.md` and the book.** Never add context, memory or
-  instructions to a call outside those two files; a change to either is a commit of its own,
-  dated, so the record shows when the voice was told something new.
-- **Never use an interactive agent session as the voice.** This repo's own sessions are
-  builders; they carry instructions and context the voice must not hear.
+- **The voice hears only `voice/system.md`, the book and its notebook.** Never add context,
+  memory or instructions to a call outside those; a change to `system.md` is a commit of its
+  own, dated, so the record shows when the voice was told something new.
+- **Never use an agent harness as the voice**, Claude Code included: even stripped bare,
+  `claude -p` tells the model about the machine it runs on (found 2026-12-13). Claude goes
+  through the API. No refusal fallbacks: another model must never speak as this voice.
 - **Nothing from the book is committed** until Álvaro says the book text may go public.
   Records carry the book's SHA-256 instead.
 - **Only Álvaro's words reach the book unasked.** A test of the plumbing uses a dummy
@@ -35,13 +38,13 @@ is never committed. The plan: [`docs/plans/ongoing/the-voice.md`](docs/plans/ong
 ## Setup
 
     mise install
-    python3 scripts/voice.py book        # needs rclone's drive-powervaro remote
-    python3 scripts/voice.py ask claude-opus
+    uv run --script scripts/voice.py book     # needs rclone's drive-powervaro remote
+    uv run --script scripts/voice.py ask gemma4-12b
 
-Local voices need `ollama` with the models in `voices.toml` pulled. Hosted open-weights
-voices need an OpenRouter key: Álvaro runs
-`python3 ~/githubs/_workspace/scripts/store_secret.py how-many/openrouter.json api_key`
-and pastes it at the hidden prompt.
+Local voices need `ollama` with the models in `voices.toml` pulled. Claude needs a Claude API key
+and the hosted open-weights voices an OpenRouter key, each stored by Álvaro at a hidden
+prompt: `python3 ~/githubs/_workspace/scripts/store_secret.py how-many/anthropic.json api_key`
+(and `how-many/openrouter.json`).
 
 ## Long-term repo health
 

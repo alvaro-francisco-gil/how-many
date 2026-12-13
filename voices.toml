@@ -1,8 +1,9 @@
 # The candidates for the voice. Each hears nothing but voice/system.md and the book.
-# provider: ollama (this machine), claude (Claude Code headless, stripped bare), openrouter (hosted).
+# provider: ollama (this machine), anthropic (Claude API), openrouter (hosted open weights).
+# Claude Code is not a provider: it tells the model about the machine it runs on.
 
 [voices.claude-opus]
-provider = "claude"
+provider = "anthropic"
 model = "claude-opus-5-5"
 
 [voices.gemma4-12b]
@@ -22,6 +23,7 @@ provider = "openrouter"
 model = "deepseek/deepseek-chat"
 
 [settings]
-temperature = 0.8   # ollama and openrouter; Claude Code headless takes none
+temperature = 0.8   # ollama and openrouter; the Claude API takes none with thinking on
+effort = "high"     # Claude API: how deeply it thinks
 seed = 1            # ollama: the same weights, book and seed give the same words
 num_ctx = 32768     # ollama context window: the whole book fits
