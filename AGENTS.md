@@ -29,8 +29,9 @@ is never committed. The plan: [`docs/plans/ongoing/the-voice.md`](docs/plans/ong
 - **Never use an agent harness as the voice**, Claude Code included: even stripped bare,
   `claude -p` tells the model about the machine it runs on (found 2026-12-13). Claude goes
   through the API. No refusal fallbacks: another model must never speak as this voice.
-- **Nothing from the book is committed** until Álvaro says the book text may go public.
-  Records carry the book's SHA-256 instead.
+- **The book text may go public** (Álvaro, 2026-12-14), but he corrects it first: commit
+  nothing from it until he says the corrected text is ready. Git keeps every version, so
+  what is published once stays readable. Until then records carry only its SHA-256.
 - **Only Álvaro's words reach the book unasked.** A test of the plumbing uses a dummy
   message, never the book, so no unrecorded answer to the book exists.
 - **Commit straight to `main`.** Markdown, records and the small script; no PRs.

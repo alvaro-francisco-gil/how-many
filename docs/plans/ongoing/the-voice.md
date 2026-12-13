@@ -2,7 +2,7 @@
 
 **Priority:** medium
 **Gate:** none
-**Next:** Álvaro: store the Claude API and OpenRouter keys; then the blind tasting (both local models are in and answer with thinking)
+**Next:** Álvaro: correct the book so far, store the Claude API and OpenRouter keys; then the blind tasting (both local models are in and answer with thinking)
 
 ## What he wants (Álvaro, 2026-12-13)
 
@@ -29,6 +29,7 @@ He invited it with the chapter "Hello mate". Which model speaks is chosen by his
 9. Claude through the API, not Claude Code; no refusal fallbacks (Álvaro's `go`).
 10. One light tool: a notebook of its own, public; other tools only if the voice asks.
 11. Hosted open weights through OpenRouter, prepaid credits (Álvaro's `go`).
+12. The book text may go public, once he has corrected it (Álvaro, 2026-12-14).
 
 ## Finding: Claude Code is not a clean channel (2026-12-13)
 
@@ -54,7 +55,7 @@ more can be asked of the voice itself.
 - [x] Thinking captured for Claude (summary), ollama and OpenRouter; tested on a dummy message.
 - [x] Claude through the API in the script; the notebook (`voice/notebook.md`, `<notebook>` tags).
 - [ ] Álvaro stores the two keys (Claude API with prepaid credits; OpenRouter with prepaid credits).
+- [ ] Álvaro corrects the book so far (a proofread copy is ready for him); then its text is committed, so every answer can be checked against what the voice read. The tasting waits for this.
 - [ ] Blind tasting on "Hello mate": `uv run --script scripts/voice.py tasting`; a private page with A–E for Álvaro to pick.
 - [ ] Commit the tasting and its key as the reveal; set the chosen voice.
 - [ ] First exchange: `uv run --script scripts/voice.py speak <voice>`.
-- [ ] Decide whether the book text itself may be committed (Álvaro).
