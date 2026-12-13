@@ -2,7 +2,7 @@
 
 **Priority:** medium
 **Gate:** none
-**Next:** Álvaro: store the Claude API and OpenRouter keys; local models download once his ISP stops blocking Cloudflare's storage (LaLiga blocks, 2026-12-13); then the blind tasting
+**Next:** Álvaro: store the Claude API and OpenRouter keys; then the blind tasting (both local models are in and answer with thinking)
 
 ## What he wants (Álvaro, 2026-12-13)
 
@@ -50,7 +50,7 @@ more can be asked of the voice itself.
 ## Steps
 
 - [x] Repo, instructions, candidates, script (`scripts/voice.py`); Claude and local routes tested on a dummy message.
-- [ ] Download `gemma4:12b` and `qwen3:14b`: Ollama's storage on Cloudflare R2 unreachable from home on 2026-12-13 (likely the LaLiga match-day blocks); a retry loop ran for 6 h.
+- [x] Download `gemma4:12b` and `qwen3:14b` (2026-12-13, after the ISP block on Cloudflare R2 lifted); both answer a dummy message with thinking.
 - [x] Thinking captured for Claude (summary), ollama and OpenRouter; tested on a dummy message.
 - [x] Claude through the API in the script; the notebook (`voice/notebook.md`, `<notebook>` tags).
 - [ ] Álvaro stores the two keys (Claude API with prepaid credits; OpenRouter with prepaid credits).
