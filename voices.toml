@@ -1,0 +1,27 @@
+# The candidates for the voice. Each hears nothing but voice/system.md and the book.
+# provider: ollama (this machine), claude (Claude Code headless, stripped bare), openrouter (hosted).
+
+[voices.claude-opus]
+provider = "claude"
+model = "claude-opus-5-5"
+
+[voices.gemma4-12b]
+provider = "ollama"
+model = "gemma4:12b"
+
+[voices.qwen3-14b]
+provider = "ollama"
+model = "qwen3:14b"
+
+[voices.kimi-k2]
+provider = "openrouter"
+model = "moonshotai/kimi-k2.6"
+
+[voices.deepseek]
+provider = "openrouter"
+model = "deepseek/deepseek-chat"
+
+[settings]
+temperature = 0.8   # ollama and openrouter; Claude Code headless takes none
+seed = 1            # ollama: the same weights, book and seed give the same words
+num_ctx = 32768     # ollama context window: the whole book fits
