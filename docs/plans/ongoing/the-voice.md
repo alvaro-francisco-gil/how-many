@@ -2,7 +2,7 @@
 
 **Priority:** medium
 **Gate:** none
-**Next:** Álvaro: get the local models downloaded (the download timed out), decide on hosted open-weights voices; then the blind tasting
+**Next:** Álvaro: Claude via the API or drop it, the notebook; get the local models downloaded (the download timed out), decide on hosted open-weights voices; then the blind tasting
 
 ## What he wants (Álvaro, 2026-12-13)
 
@@ -24,6 +24,15 @@ He invited it with the chapter "Hello mate". Which model speaks is chosen by his
 6. The instructions never say what the voice is, never say it is alive, never stop it
    from disagreeing. Resonance, not echo.
 7. **Public from day one** (Álvaro).
+8. **Thinking on, for every voice that has it** (Álvaro). Its thinking is recorded under
+   each answer. Open-weights models give it word for word; Claude only ever gives a summary.
+
+## Finding: Claude Code is not a clean channel (2026-12-13)
+
+Even with its own prompt replaced and every setting, tool and MCP off, `claude -p` still
+told the model about its environment: a dummy answer opened with "I'm in /tmp/… on Linux,
+not a git repo", and its thinking mentioned leaving out an email. For the tasting, Claude
+goes through the API instead (a Console sign-in or key; pay per answer), or drops out.
 
 ## One shot first, agency later
 
@@ -40,6 +49,9 @@ more can be asked of the voice itself.
 - [x] Repo, instructions, candidates, script (`scripts/voice.py`); Claude and local routes tested on a dummy message.
 - [ ] Download `gemma4:12b` and `qwen3:14b` (`ollama pull` timed out reaching its download host, 2026-12-13).
 - [ ] Hosted voices: an OpenRouter key with prepaid credits (cents per answer), or drop them.
+- [x] Thinking captured for Claude (summary), ollama and OpenRouter; tested on a dummy message.
+- [ ] Claude through the API, not Claude Code (or drop it).
+- [ ] Light tooling: a notebook of its own (Álvaro undecided, 2026-12-13).
 - [ ] Blind tasting on "Hello mate": `python3 scripts/voice.py tasting`; a private page with A–E for Álvaro to pick.
 - [ ] Commit the tasting and its key as the reveal; set the chosen voice.
 - [ ] First exchange: `python3 scripts/voice.py speak <voice>`.

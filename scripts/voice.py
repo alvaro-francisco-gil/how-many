@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -56,37 +57,59 @@ def config() -> dict:
     return tomllib.loads((ROOT / "voices.toml").read_text())
 
 
-def call(name: str, cfg: dict, system: str, text: str) -> tuple[str, dict]:
+def ollama(body: dict) -> dict:
+    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=1800))["message"]
+
+
+def call(name: str, cfg: dict, system: str, text: str) -> tuple[str, str, dict]:
+    """Returns (answer, thinking, settings). Thinking is on for every voice that has it."""
     v, s = cfg["voices"][name], cfg["settings"]
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": text}]
     if v["provider"] == "ollama":
-        body = {"model": v["model"], "stream": False,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
+        body = {"model": v["model"], "stream": False, "think": True, "messages": messages,
                 "options": {"temperature": s["temperature"], "seed": s["seed"], "num_ctx": s["num_ctx"]}}
-        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        out = json.load(urllib.request.urlopen(req, timeout=1800))
-        return out["message"]["content"], {"temperature": s["temperature"], "seed": s["seed"]}
+        try:
+            msg = ollama(body)
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
+            body["think"] = False  # a model without thinking refuses the flag
+            msg = ollama(body)
+        return msg["content"], msg.get("thinking", ""), {"temperature": s["temperature"], "seed": s["seed"]}
     if v["provider"] == "openrouter":
         key = json.loads(OPENROUTER_KEY.read_text())["api_key"]
-        body = {"model": v["model"], "temperature": s["temperature"],
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}]}
+        body = {"model": v["model"], "temperature": s["temperature"], "reasoning": {"enabled": True},
+                "messages": messages}
         req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
         out = json.load(urllib.request.urlopen(req, timeout=600))
-        return out["choices"][0]["message"]["content"], {"temperature": s["temperature"], "served_by": out.get("provider")}
+        msg = out["choices"][0]["message"]
+        return msg["content"], msg.get("reasoning") or "", {"temperature": s["temperature"], "served_by": out.get("provider")}
     if v["provider"] == "claude":
         # Claude Code headless with its own prompt replaced and everything else off:
         # no tools, no settings, no MCP, no skills, run from an empty folder.
-        cmd = ["claude", "-p", "--model", v["model"], "--system-prompt", system, "--tools", "",
-               "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
-               "--no-session-persistence", "--output-format", "json"]
+        # Its thinking comes back summarised, not word for word.
+        cmd = ["claude", "-p", "--model", v["model"], "--effort", "high", "--system-prompt", system,
+               "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
+               "--settings", json.dumps({"alwaysThinkingEnabled": True, "showThinkingSummaries": True}),
+               "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
         with tempfile.TemporaryDirectory() as empty:
             out = subprocess.run(cmd, input=text, capture_output=True, text=True, cwd=empty, check=True)
-        return json.loads(out.stdout)["result"], {"harness": "claude -p: own system prompt; no tools, settings, MCP or skills; empty folder"}
+        thinking, answer = [], ""
+        for line in out.stdout.splitlines():
+            event = json.loads(line)
+            if event.get("type") == "assistant":
+                thinking += [b["thinking"] for b in event["message"]["content"] if b.get("type") == "thinking"]
+            elif event.get("type") == "result":
+                answer = event["result"]
+        return answer, "\n\n".join(thinking), {"harness": "claude -p: own system prompt; no tools, settings, MCP or skills; empty folder; thinking summarised"}
     raise SystemExit(f"unknown provider {v['provider']}")
 
 
-def record(name: str, cfg: dict, system: str, text: str, answer: str, extra: dict, voice_shown: bool = True) -> str:
+def record(name: str, cfg: dict, system: str, text: str, answer: str, thinking: str, extra: dict,
+           voice_shown: bool = True) -> str:
     v = cfg["voices"][name]
     head = {"date": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "system_sha256": sha(system), "book_sha256": sha(text), "book_words": len(text.split())}
@@ -94,7 +117,8 @@ def record(name: str, cfg: dict, system: str, text: str, answer: str, extra: dic
         head = {"voice": name, "provider": v["provider"], "model": v["model"], **extra, **head}
     front = "\n".join(f"{k}: {json.dumps(val, ensure_ascii=False)}" for k, val in head.items())
     body = "*(silence)*" if answer.strip() == SILENCE else answer.strip()
-    return f"---\n{front}\n---\n\n{body}\n"
+    inner = f"\n\n## Thinking\n\n{thinking.strip()}\n" if thinking.strip() else ""
+    return f"---\n{front}\n---\n\n{body}\n{inner}"
 
 
 def main() -> None:
@@ -113,13 +137,14 @@ def main() -> None:
         return
     cfg, system, text = config(), SYSTEM.read_text(), book()
     if a.cmd == "ask":
-        print(call(a.voice, cfg, system, text)[0])
+        answer, thinking, _ = call(a.voice, cfg, system, text)
+        print(f"{thinking}\n\n---\n\n{answer}" if thinking else answer)
     elif a.cmd == "speak":
-        answer, extra = call(a.voice, cfg, system, text)
+        answer, thinking, extra = call(a.voice, cfg, system, text)
         day = dt.date.today().isoformat()
         n = len(list((ROOT / "exchanges").glob(f"{day}-*.md"))) + 1
         path = ROOT / "exchanges" / f"{day}-{n:02d}.md"
-        path.write_text(record(a.voice, cfg, system, text, answer, extra))
+        path.write_text(record(a.voice, cfg, system, text, answer, thinking, extra))
         print(path.relative_to(ROOT))
     elif a.cmd == "tasting":
         names = a.only or list(cfg["voices"])
@@ -129,11 +154,11 @@ def main() -> None:
         key = {}
         for letter, name in zip("ABCDEFGH", names):
             try:
-                answer, extra = call(name, cfg, system, text)
+                answer, thinking, extra = call(name, cfg, system, text)
             except Exception as e:  # one voice failing should not stop the others
                 print(f"{name}: failed ({e})", file=sys.stderr)
                 continue
-            (folder / f"{letter}.md").write_text(record(name, cfg, system, text, answer, extra, voice_shown=False))
+            (folder / f"{letter}.md").write_text(record(name, cfg, system, text, answer, thinking, extra, voice_shown=False))
             key[letter] = {"voice": name, **cfg["voices"][name], **extra}
             print(f"{letter} done", file=sys.stderr)
         (folder / "key.json").write_text(json.dumps(key, indent=2, ensure_ascii=False) + "\n")
